@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M&P DARA — Code Red · Feedback System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --red:#c0392b; --red-bright:#e74c3c; --gold:#d4a843; --gold-light:#f0c96a;
+  --dark:#0a0a0a; --dark2:#111; --dark3:#1a1a1a; --dark4:#222;
+  --border:rgba(192,57,43,0.35); --text:#e8ddd0; --text-dim:#9a8a7a;
+  --positive:#27ae60; --negative:#e74c3c; --neutral:#f39c12;
+  --media:#8e44ad; --tech:#2980b9; --pr:#16a085;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(192,57,43,.18) 0%,transparent 70%),
+  repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(192,57,43,.04) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(192,57,43,.04) 40px);
+  pointer-events:none;}
+
+/* HEADER */
+header{position:relative;z-index:10;text-align:center;padding:34px 20px 22px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(192,57,43,.14) 0%,transparent 100%);}
+.cross-icon{display:inline-block;font-size:2rem;color:var(--gold);
+  text-shadow:0 0 20px var(--gold);margin-bottom:7px;
+  animation:pg 3s ease-in-out infinite;}
+@keyframes pg{0%,100%{text-shadow:0 0 20px var(--gold);}50%{text-shadow:0 0 42px var(--gold-light);}}
+header h1{font-family:'Cinzel',serif;font-size:clamp(1.4rem,4vw,2.5rem);font-weight:900;
+  letter-spacing:.15em;line-height:1.1;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--red-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+header .subtitle{font-family:'Share Tech Mono',monospace;color:var(--red-bright);
+  font-size:clamp(.68rem,2vw,.88rem);letter-spacing:.28em;margin-top:6px;}
+header .badge{display:inline-block;margin-top:11px;padding:3px 16px;
+  border:1px solid var(--border);border-radius:2px;
+  font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text-dim);letter-spacing:.18em;}
+
+/* TAB NAV */
+nav{position:relative;z-index:10;display:flex;border-bottom:1px solid var(--border);
+  background:rgba(10,10,10,.92);backdrop-filter:blur(8px);overflow-x:auto;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+.tab-btn{flex:1;min-width:130px;padding:15px 8px;border:none;background:transparent;
+  color:var(--text-dim);font-family:'Share Tech Mono',monospace;
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-bottom:3px solid transparent;transition:.2s;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:6px;}
+.tab-btn:hover{color:var(--text);background:rgba(192,57,43,.07);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--red-bright);background:rgba(192,57,43,.1);}
+
+/* PAGES */
+.page{display:none;position:relative;z-index:5;max-width:1400px;margin:0 auto;padding:34px 20px 60px;}
+.page.active{display:block;}
+
+/* SECTION TITLE */
+.section-title{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);
+  letter-spacing:.2em;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.section-title::before{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border));}
+
+/* FORM */
+.form-card{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:30px;margin-bottom:28px;position:relative;overflow:hidden;}
+.form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--red));}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+.field-group{display:flex;flex-direction:column;gap:7px;}
+.field-group.full{grid-column:1/-1;}
+label{font-family:'Share Tech Mono',monospace;font-size:.73rem;color:var(--text-dim);letter-spacing:.13em;text-transform:uppercase;}
+input,select,textarea{background:var(--dark4);border:1px solid var(--border);border-radius:3px;
+  color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1rem;
+  padding:10px 13px;transition:border-color .2s,box-shadow .2s;outline:none;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--red-bright);box-shadow:0 0 0 2px rgba(231,76,60,.15);}
+textarea{resize:vertical;min-height:88px;}
+select option{background:var(--dark3);}
+.team-media{border-left:3px solid var(--media)!important;}
+.team-tech{border-left:3px solid var(--tech)!important;}
+.team-pr{border-left:3px solid var(--pr)!important;}
+
+.sentiment-row{display:flex;gap:11px;flex-wrap:wrap;}
+.sent-btn{flex:1;min-width:88px;padding:10px;border:1px solid;border-radius:3px;
+  background:transparent;cursor:pointer;font-family:'Rajdhani',sans-serif;
+  font-weight:700;font-size:1rem;letter-spacing:.07em;transition:background .2s,transform .1s;}
+.sent-btn.pos{border-color:var(--positive);color:var(--positive);}
+.sent-btn.neu{border-color:var(--neutral);color:var(--neutral);}
+.sent-btn.neg{border-color:var(--negative);color:var(--negative);}
+.sent-btn.active.pos{background:rgba(39,174,96,.25);box-shadow:0 0 10px rgba(39,174,96,.3);}
+.sent-btn.active.neu{background:rgba(243,156,18,.25);box-shadow:0 0 10px rgba(243,156,18,.3);}
+.sent-btn.active.neg{background:rgba(231,76,60,.25);box-shadow:0 0 10px rgba(231,76,60,.3);}
+.sent-btn:hover{transform:translateY(-1px);}
+
+.submit-btn{margin-top:22px;padding:13px 38px;
+  background:linear-gradient(135deg,var(--red),var(--red-bright));
+  border:none;border-radius:3px;color:#fff;font-family:'Cinzel',serif;
+  font-size:.95rem;font-weight:700;letter-spacing:.15em;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(192,57,43,.4);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(192,57,43,.6);}
+
+.success-flash{display:none;background:rgba(39,174,96,.1);border:1px solid var(--positive);
+  border-left:4px solid var(--positive);border-radius:3px;padding:13px 18px;margin-top:14px;
+  font-family:'Share Tech Mono',monospace;font-size:.82rem;color:#82e0aa;letter-spacing:.05em;}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:32px;}
+.stat-card{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:18px 14px;text-align:center;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stat-card.total::after{background:var(--gold);}
+.stat-card.sc-pos::after{background:var(--positive);}
+.stat-card.sc-neg::after{background:var(--negative);}
+.stat-card.sc-neu::after{background:var(--neutral);}
+.stat-card.sc-media::after{background:var(--media);}
+.stat-card.sc-tech::after{background:var(--tech);}
+.stat-card.sc-pr::after{background:var(--pr);}
+.stat-num{font-family:'Cinzel',serif;font-size:2.1rem;font-weight:900;line-height:1;}
+.stat-card.total   .stat-num{color:var(--gold);}
+.stat-card.sc-pos  .stat-num{color:var(--positive);}
+.stat-card.sc-neg  .stat-num{color:var(--negative);}
+.stat-card.sc-neu  .stat-num{color:var(--neutral);}
+.stat-card.sc-media .stat-num{color:#c39bd3;}
+.stat-card.sc-tech  .stat-num{color:#7fb3d3;}
+.stat-card.sc-pr    .stat-num{color:#76d7c4;}
+.stat-label{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.12em;color:var(--text-dim);margin-top:5px;}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:28px;}
+@media(max-width:840px){.charts-grid{grid-template-columns:1fr;}}
+.chart-card{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:22px;position:relative;overflow:hidden;}
+.chart-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--red),var(--gold));}
+.chart-card.wide{grid-column:1/-1;}
+.chart-title{font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--text-dim);margin-bottom:16px;}
+canvas{display:block;width:100%!important;}
+.chart-canvas-wrap{position:relative;height:230px;width:100%;}
+.chart-canvas-wrap-sm{position:relative;height:200px;width:100%;}
+.chart-canvas-wrap-lg{position:relative;height:190px;width:100%;}
+.chart-canvas-wrap-line{position:relative;height:210px;width:100%;}
+
+/* WEEKLY page */
+.weekly-hero{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:26px;margin-bottom:26px;position:relative;overflow:hidden;}
+.weekly-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--red));}
+
+/* TABLE */
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.team-pills{display:flex;gap:9px;flex-wrap:wrap;}
+.pill{padding:6px 17px;border:1px solid;border-radius:2px;
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.09em;cursor:pointer;transition:.2s;}
+.pill.all{border-color:var(--gold);color:var(--gold);}
+.pill.media{border-color:var(--media);color:var(--media);}
+.pill.tech{border-color:var(--tech);color:var(--tech);}
+.pill.pr{border-color:var(--pr);color:var(--pr);}
+.pill.active{color:#fff;}
+.pill.all.active{background:var(--gold);}
+.pill.media.active{background:var(--media);}
+.pill.tech.active{background:var(--tech);}
+.pill.pr.active{background:var(--pr);}
+
+.table-wrap{overflow-x:auto;background:var(--dark3);border:1px solid var(--border);border-radius:4px;}
+table{width:100%;border-collapse:collapse;font-size:.93rem;}
+thead tr{background:rgba(192,57,43,.1);border-bottom:1px solid var(--border);}
+th{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text-dim);padding:11px 13px;text-align:left;}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s;}
+tbody tr:hover{background:rgba(192,57,43,.07);}
+td{padding:10px 13px;vertical-align:middle;}
+.td-dim{font-family:'Share Tech Mono',monospace;font-size:.73rem;color:var(--text-dim);}
+.team-badge{display:inline-block;padding:2px 9px;border-radius:2px;font-size:.76rem;font-weight:700;}
+.tb-media{background:rgba(142,68,173,.2);color:#c39bd3;border:1px solid rgba(142,68,173,.35);}
+.tb-tech{background:rgba(41,128,185,.2);color:#7fb3d3;border:1px solid rgba(41,128,185,.35);}
+.tb-pr{background:rgba(22,160,133,.2);color:#76d7c4;border:1px solid rgba(22,160,133,.35);}
+.sent-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:2px;font-size:.78rem;font-weight:700;}
+.sb-pos{background:rgba(39,174,96,.18);color:#82e0aa;border:1px solid rgba(39,174,96,.32);}
+.sb-neu{background:rgba(243,156,18,.18);color:#f8c471;border:1px solid rgba(243,156,18,.32);}
+.sb-neg{background:rgba(231,76,60,.18);color:#f1948a;border:1px solid rgba(231,76,60,.32);}
+.del-btn{background:transparent;border:1px solid rgba(231,76,60,.28);color:rgba(231,76,60,.55);
+  border-radius:2px;padding:3px 9px;cursor:pointer;font-size:.78rem;transition:.2s;}
+.del-btn:hover{border-color:var(--negative);color:var(--negative);background:rgba(231,76,60,.1);}
+.empty-state{text-align:center;padding:48px;color:var(--text-dim);
+  font-family:'Share Tech Mono',monospace;font-size:.8rem;letter-spacing:.1em;}
+.empty-state .eico{font-size:2.4rem;margin-bottom:11px;opacity:.32;}
+
+/* EXPORT */
+.export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:32px;}
+.export-card{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:26px;position:relative;overflow:hidden;cursor:pointer;transition:.2s;}
+.export-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.ec-csv::before{background:linear-gradient(90deg,var(--positive),#1a5c2e);}
+.ec-json::before{background:linear-gradient(90deg,var(--tech),#154360);}
+.ec-print::before{background:linear-gradient(90deg,var(--gold),var(--red));}
+.export-card:hover{border-color:rgba(212,168,67,.4);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3);}
+.exi{font-size:2.1rem;margin-bottom:13px;}
+.export-card h3{font-family:'Cinzel',serif;font-size:1.05rem;color:var(--gold);margin-bottom:7px;}
+.export-card p{font-size:.88rem;color:var(--text-dim);line-height:1.55;}
+.xbtn{margin-top:16px;padding:9px 22px;border-radius:3px;
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.1em;cursor:pointer;border:1px solid;transition:.2s;}
+.xbtn.g{background:rgba(39,174,96,.15);color:#82e0aa;border-color:rgba(39,174,96,.35);}
+.xbtn.b{background:rgba(41,128,185,.15);color:#7fb3d3;border-color:rgba(41,128,185,.35);}
+.xbtn.o{background:rgba(212,168,67,.15);color:var(--gold-light);border-color:rgba(212,168,67,.35);}
+.xbtn:hover{filter:brightness(1.2);transform:translateY(-1px);}
+
+.summary-box{background:var(--dark3);border:1px solid var(--border);border-radius:4px;padding:22px;}
+.srow{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.93rem;}
+.srow:last-child{border-bottom:none;}
+.srow .sk{color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:.75rem;letter-spacing:.09em;}
+.srow .sv{font-weight:700;}
+
+/* ═══ PASSWORD OVERLAY ═══ */
+#pw-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(18px);
+  display:none;align-items:center;justify-content:center;}
+.pw-box{
+  background:var(--dark3);border:1px solid var(--border);border-radius:6px;
+  padding:44px 40px;text-align:center;width:min(400px,90vw);
+  position:relative;overflow:hidden;
+  box-shadow:0 0 80px rgba(192,57,43,.22);}
+.pw-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--red));}
+.pw-cross{font-size:2.5rem;color:var(--gold);animation:pg 3s ease-in-out infinite;margin-bottom:14px;}
+.pw-title{font-family:'Cinzel',serif;font-size:1.2rem;font-weight:900;letter-spacing:.18em;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.pw-sub{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text-dim);
+  letter-spacing:.16em;margin-bottom:28px;}
+#pw-input{width:100%;background:var(--dark4);border:1px solid var(--border);border-radius:3px;
+  color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1.05rem;
+  padding:12px 15px;outline:none;text-align:center;letter-spacing:.08em;
+  transition:border-color .2s,box-shadow .2s;}
+#pw-input:focus{border-color:var(--red-bright);box-shadow:0 0 0 2px rgba(231,76,60,.18);}
+.pw-btn{margin-top:16px;width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--red),var(--red-bright));
+  border:none;border-radius:3px;color:#fff;font-family:'Cinzel',serif;
+  font-size:.9rem;font-weight:700;letter-spacing:.15em;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 4px 18px rgba(192,57,43,.38);}
+.pw-btn:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(192,57,43,.58);}
+.pw-err{margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:.75rem;
+  color:var(--negative);letter-spacing:.1em;display:none;}
+.pw-err.show{display:block;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
+.shake{animation:shake .4s ease;}
+
+/* ═══ AI ANALYSIS PAGE ═══ */
+.ai-intro{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:26px;margin-bottom:26px;position:relative;overflow:hidden;}
+.ai-intro::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#8e44ad,var(--gold),#2980b9);}
+.ai-intro p{color:var(--text-dim);font-size:.93rem;line-height:1.7;margin-bottom:14px;}
+.ai-intro p:last-child{margin-bottom:0;}
+
+.ai-controls{display:flex;gap:13px;flex-wrap:wrap;align-items:center;margin-bottom:26px;}
+.ai-run-btn{padding:13px 36px;
+  background:linear-gradient(135deg,#6c1fa6,#8e44ad);
+  border:none;border-radius:3px;color:#fff;font-family:'Cinzel',serif;
+  font-size:.9rem;font-weight:700;letter-spacing:.15em;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(142,68,173,.4);
+  display:flex;align-items:center;gap:10px;}
+.ai-run-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(142,68,173,.6);}
+.ai-run-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.ai-dl-btn{padding:13px 28px;
+  background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.4);
+  border-radius:3px;color:var(--gold-light);font-family:'Cinzel',serif;
+  font-size:.85rem;font-weight:700;letter-spacing:.12em;cursor:pointer;
+  transition:.2s;display:none;align-items:center;gap:8px;}
+.ai-dl-btn:hover{background:rgba(212,168,67,.25);transform:translateY(-1px);}
+.ai-dl-btn.visible{display:flex;}
+
+.ai-status{font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--text-dim);
+  letter-spacing:.1em;padding:10px 0;}
+.ai-status.running{color:var(--gold);}
+.ai-status.done{color:var(--positive);}
+.ai-status.error{color:var(--negative);}
+
+/* spinner */
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+
+/* AI Result cards */
+.ai-results{display:grid;grid-template-columns:1fr;gap:22px;}
+.ai-section{background:var(--dark3);border:1px solid var(--border);border-radius:4px;
+  padding:26px;position:relative;overflow:hidden;}
+.ai-section::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.ai-sec-pos::before{background:linear-gradient(90deg,var(--positive),#1a5c2e);}
+.ai-sec-neg::before{background:linear-gradient(90deg,var(--negative),#7b241c);}
+.ai-sec-note::before{background:linear-gradient(90deg,var(--neutral),#9a6100);}
+.ai-sec-sum::before{background:linear-gradient(90deg,#8e44ad,#2980b9);}
+
+.ai-sec-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.ai-sec-icon{font-size:1.6rem;}
+.ai-sec-title{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:900;letter-spacing:.15em;}
+.ai-sec-pos .ai-sec-title{color:var(--positive);}
+.ai-sec-neg .ai-sec-title{color:var(--negative);}
+.ai-sec-note .ai-sec-title{color:var(--neutral);}
+.ai-sec-sum .ai-sec-title{background:linear-gradient(135deg,#c39bd3,#7fb3d3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ai-sec-count{font-family:'Share Tech Mono',monospace;font-size:.72rem;
+  padding:3px 11px;border-radius:12px;letter-spacing:.1em;margin-left:auto;}
+.ai-sec-pos .ai-sec-count{background:rgba(39,174,96,.15);color:#82e0aa;border:1px solid rgba(39,174,96,.3);}
+.ai-sec-neg .ai-sec-count{background:rgba(231,76,60,.15);color:#f1948a;border:1px solid rgba(231,76,60,.3);}
+.ai-sec-note .ai-sec-count{background:rgba(243,156,18,.15);color:#f8c471;border:1px solid rgba(243,156,18,.3);}
+
+.ai-items{display:flex;flex-direction:column;gap:10px;}
+.ai-item{background:var(--dark4);border-radius:3px;padding:13px 16px;
+  border-left:3px solid;font-size:.92rem;line-height:1.6;}
+.ai-sec-pos .ai-item{border-left-color:var(--positive);}
+.ai-sec-neg .ai-item{border-left-color:var(--negative);}
+.ai-sec-note .ai-item{border-left-color:var(--neutral);}
+.ai-item-meta{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--text-dim);
+  letter-spacing:.09em;margin-top:6px;}
+
+.ai-summary-text{font-size:.97rem;line-height:1.75;color:var(--text);white-space:pre-wrap;}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;right:28px;z-index:9998;
+  background:linear-gradient(135deg,var(--dark3),var(--dark4));
+  border:1px solid var(--red);border-left:4px solid var(--red-bright);
+  padding:13px 20px;border-radius:3px;
+  font-family:'Rajdhani',sans-serif;font-size:.97rem;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  transform:translateX(130%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);max-width:300px;}
+#toast.show{transform:translateX(0);}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--dark2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ═══ PASSWORD OVERLAY ═══ -->
+<div id="pw-overlay">
+  <div class="pw-box" id="pw-box">
+    <div class="pw-cross">☩</div>
+    <div class="pw-title">M&amp;P DARA · Dashboard</div>
+    <div class="pw-sub">⚠ RESTRICTED ACCESS ⚠</div>
+    <input type="password" id="pw-input" placeholder="Enter access code…"
+      onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="pw-btn" onclick="checkPw()">⬆ UNLOCK DASHBOARD</button>
+    <div class="pw-err" id="pw-err">✘ Access Denied — Wrong Code</div>
+  </div>
+</div>
+
+<header>
+  <div class="cross-icon">☩</div>
+  <h1>M&amp;P DARA · Code Red</h1>
+  <div class="subtitle">⚠ Feedback Intelligence System ⚠</div>
+  <div class="badge">Coptic Heritage · Disaster Preparedness · Season 2026</div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="submit" onclick="switchTab('submit',this)">✏ Submit Feedback</button>
+  <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard',this)">◈ Dashboard</button>
+  <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly',this)">📈 Weekly Trends</button>
+  <button class="tab-btn" data-tab="entries" onclick="switchTab('entries',this)">☰ All Entries</button>
+  <button class="tab-btn" data-tab="ai" onclick="switchTab('ai',this)">🤖 AI Analysis</button>
+  <button class="tab-btn" data-tab="export" onclick="switchTab('export',this)">⬇ Export</button>
+</nav>
+
+<!-- ═══ SUBMIT ═══ -->
+<div class="page active" id="page-submit">
+  <div class="section-title">New Feedback Entry</div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="field-group">
+        <label>Reviewer Name</label>
+        <input type="text" id="f-reviewer" placeholder="Your full name…">
+      </div>
+      <div class="field-group">
+        <label>Team</label>
+        <select id="f-team" onchange="updateTeamStyle()">
+          <option value="">— Select Team —</option>
+          <option value="Media Team">Media Team</option>
+          <option value="Technical Team">Technical Team</option>
+          <option value="Public Relations Team">Public Relations Team</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Topic / Area</label>
+        <input type="text" id="f-topic" placeholder="e.g. Social media coverage, Server setup…">
+      </div>
+      <div class="field-group">
+        <label>Week</label>
+        <input type="week" id="f-week">
+      </div>
+      <div class="field-group full">
+        <label>Feedback Details</label>
+        <textarea id="f-feedback" placeholder="Describe your observations, issues, or highlights in detail…"></textarea>
+      </div>
+      <div class="field-group full">
+        <label>Sentiment</label>
+        <div class="sentiment-row">
+          <button class="sent-btn pos" onclick="setSentiment('Positive')">✔ Positive</button>
+          <button class="sent-btn neu" onclick="setSentiment('Neutral')">◉ Neutral</button>
+          <button class="sent-btn neg" onclick="setSentiment('Negative')">✘ Negative</button>
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitFeedback()">⬆ SUBMIT FEEDBACK</button>
+    <div class="success-flash" id="success-flash">✔ Submitted! Switch to Dashboard or All Entries to review.</div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="page" id="page-dashboard">
+  <div class="section-title">Live Overview</div>
+  <div class="stats-bar">
+    <div class="stat-card total"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total Entries</div></div>
+    <div class="stat-card sc-pos"><div class="stat-num" id="s-pos">0</div><div class="stat-label">Positive</div></div>
+    <div class="stat-card sc-neg"><div class="stat-num" id="s-neg">0</div><div class="stat-label">Negative</div></div>
+    <div class="stat-card sc-neu"><div class="stat-num" id="s-neu">0</div><div class="stat-label">Neutral</div></div>
+    <div class="stat-card sc-media"><div class="stat-num" id="s-media">0</div><div class="stat-label">Media Team</div></div>
+    <div class="stat-card sc-tech"><div class="stat-num" id="s-tech">0</div><div class="stat-label">Technical Team</div></div>
+    <div class="stat-card sc-pr"><div class="stat-num" id="s-pr">0</div><div class="stat-label">Public Relations</div></div>
+  </div>
+  <div class="section-title">Analytics</div>
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-title">▸ Sentiment Distribution</div><div class="chart-canvas-wrap"><canvas id="c-donut"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">▸ Feedback by Team</div><div class="chart-canvas-wrap"><canvas id="c-teams"></canvas></div></div>
+    <div class="chart-card wide"><div class="chart-title">▸ Topics by Sentiment</div><div class="chart-canvas-wrap-lg"><canvas id="c-topics"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══ WEEKLY TRENDS ═══ -->
+<div class="page" id="page-weekly">
+  <div class="section-title">Overall Weekly Trends</div>
+  <div class="weekly-hero">
+    <div class="chart-title">▸ All Teams · Sentiment Over Time</div>
+    <div class="chart-canvas-wrap-line"><canvas id="c-wline"></canvas></div>
+  </div>
+  <div class="section-title">Per-Team Weekly Breakdown</div>
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-title" style="color:#c39bd3">▸ Media Team · Weekly</div><div class="chart-canvas-wrap-sm"><canvas id="c-wmedia"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title" style="color:#7fb3d3">▸ Technical Team · Weekly</div><div class="chart-canvas-wrap-sm"><canvas id="c-wtech"></canvas></div></div>
+    <div class="chart-card wide"><div class="chart-title" style="color:#76d7c4">▸ Public Relations · Weekly</div><div class="chart-canvas-wrap-sm"><canvas id="c-wpr"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══ ALL ENTRIES ═══ -->
+<div class="page" id="page-entries">
+  <div class="section-title">Feedback Log</div>
+  <div class="toolbar">
+    <div class="team-pills">
+      <div class="pill all active" onclick="filterTeam('all',this)">All Teams</div>
+      <div class="pill media" onclick="filterTeam('Media Team',this)">Media Team</div>
+      <div class="pill tech" onclick="filterTeam('Technical Team',this)">Technical Team</div>
+      <div class="pill pr" onclick="filterTeam('Public Relations Team',this)">Public Relations</div>
+    </div>
+    <span id="entry-count" style="font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--text-dim);letter-spacing:.1em;">0 entries</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Date</th><th>Week</th><th>Reviewer</th><th>Team</th><th>Topic</th><th>Sentiment</th><th>Feedback</th><th></th></tr></thead>
+      <tbody id="fb-body"></tbody>
+    </table>
+    <div id="empty-state" class="empty-state"><div class="eico">📋</div>No feedback submitted yet.</div>
+  </div>
+</div>
+
+<!-- ═══ AI ANALYSIS ═══ -->
+<div class="page" id="page-ai">
+  <div class="section-title">AI Intelligence Analysis</div>
+
+  <div class="ai-intro">
+    <p>هذا القسم يستخدم الذكاء الاصطناعي لتحليل جميع الآراء المُدخلة وتصنيفها تلقائياً إلى <strong style="color:var(--positive)">إيجابيات</strong> و<strong style="color:var(--negative)">سلبيات</strong> و<strong style="color:var(--neutral)">ملاحظات</strong> مع ملخص شامل لكل فريق.</p>
+    <p>بعد التحليل يمكنك تنزيل التقرير كاملاً كملف HTML منسق.</p>
+  </div>
+
+  <div class="ai-controls">
+    <button class="ai-run-btn" id="ai-run-btn" onclick="runAiAnalysis()">
+      <span id="ai-btn-icon">🤖</span>
+      <span id="ai-btn-text">RUN AI ANALYSIS</span>
+    </button>
+    <button class="ai-dl-btn" id="ai-dl-btn" onclick="downloadAiReport()">
+      ⬇ DOWNLOAD REPORT
+    </button>
+    <div class="ai-status" id="ai-status"></div>
+  </div>
+
+  <div id="ai-results-container" class="ai-results"></div>
+</div>
+
+<!-- ═══ EXPORT ═══ -->
+<div class="page" id="page-export">
+  <div class="section-title">Export Data</div>
+  <div class="export-grid">
+    <div class="export-card ec-csv" onclick="exportCSV()">
+      <div class="exi">📊</div>
+      <h3>Export CSV</h3>
+      <p>Download all feedback as a spreadsheet-compatible CSV. Open directly in Excel, Google Sheets, or Numbers.</p>
+      <button class="xbtn g">⬇ Download CSV</button>
+    </div>
+    <div class="export-card ec-json" onclick="exportJSON()">
+      <div class="exi">{ }</div>
+      <h3>Export JSON</h3>
+      <p>Download raw JSON data for developers or for importing into other tools and systems.</p>
+      <button class="xbtn b">⬇ Download JSON</button>
+    </div>
+    <div class="export-card ec-print" onclick="window.print()">
+      <div class="exi">🖨</div>
+      <h3>Print / PDF</h3>
+      <p>Use your browser's print dialog to save a PDF report or send to a printer.</p>
+      <button class="xbtn o">⬇ Print Page</button>
+    </div>
+  </div>
+  <div class="section-title">Data Summary</div>
+  <div class="summary-box">
+    <div class="srow"><span class="sk">Total Feedback Entries</span><span class="sv" id="ex-total">0</span></div>
+    <div class="srow"><span class="sk">Positive Feedback</span><span class="sv" style="color:var(--positive)" id="ex-pos">0</span></div>
+    <div class="srow"><span class="sk">Neutral Feedback</span><span class="sv" style="color:var(--neutral)" id="ex-neu">0</span></div>
+    <div class="srow"><span class="sk">Negative Feedback</span><span class="sv" style="color:var(--negative)" id="ex-neg">0</span></div>
+    <div class="srow"><span class="sk">Media Team Entries</span><span class="sv" style="color:#c39bd3" id="ex-media">0</span></div>
+    <div class="srow"><span class="sk">Technical Team Entries</span><span class="sv" style="color:#7fb3d3" id="ex-tech">0</span></div>
+    <div class="srow"><span class="sk">Public Relations Entries</span><span class="sv" style="color:#76d7c4" id="ex-pr">0</span></div>
+    <div class="srow"><span class="sk">Weeks Tracked</span><span class="sv" id="ex-weeks">0</span></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══ PASSWORD ═══ */
+const DASHBOARD_PASSWORD = 'صغير انا علي جميع الطافك';
+const PROTECTED_TABS = ['dashboard','weekly','entries','ai','export'];
+let dashUnlocked = false;
+let pendingTab = null;
+
+function checkPw(){
+  const val = document.getElementById('pw-input').value;
+  if(val === DASHBOARD_PASSWORD){
+    dashUnlocked = true;
+    hidePwOverlay();
+    toast('✔ Access Granted');
+    if(pendingTab){
+      const btn = document.querySelector('.tab-btn[data-tab="'+pendingTab+'"]');
+      doSwitchTab(pendingTab, btn);
+      pendingTab = null;
+    }
+  } else {
+    const box = document.getElementById('pw-box');
+    const err = document.getElementById('pw-err');
+    err.classList.add('show');
+    box.classList.add('shake');
+    setTimeout(()=>box.classList.remove('shake'),400);
+    document.getElementById('pw-input').value='';
+  }
+}
+
+function showPwOverlay(){
+  const ov = document.getElementById('pw-overlay');
+  ov.style.display='flex';
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').classList.remove('show');
+}
+
+function hidePwOverlay(){
+  document.getElementById('pw-overlay').style.display='none';
+}
+
+/* ═══ CORE DATA ═══ */
+let feedbacks = JSON.parse(localStorage.getItem('dara_feedbacks')||'[]');
+let currentSentiment='', activeFilter='all';
+let donutC,teamsC,topicsC,wlineC,wmediaC,wtechC,wprC;
+let chartsInited=false;
+let lastAiResult = null;
+
+function switchTab(tab,el){
+  if(PROTECTED_TABS.includes(tab) && !dashUnlocked){
+    pendingTab = tab;
+    showPwOverlay();
+    return;
+  }
+  doSwitchTab(tab, el);
+}
+
+function doSwitchTab(tab, el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const activeBtn = el || document.querySelector('.tab-btn[data-tab="'+tab+'"]');
+  if(activeBtn) activeBtn.classList.add('active');
+  document.getElementById('page-'+tab).classList.add('active');
+  if((tab==='dashboard'||tab==='weekly')&&!chartsInited){initCharts();chartsInited=true;}
+  if(tab==='dashboard'||tab==='weekly') updateCharts();
+  if(tab==='entries') renderTable();
+  if(tab==='export') updateExportSummary();
+}
+
+function setSentiment(s){
+  currentSentiment=s;
+  document.querySelectorAll('.sent-btn').forEach(b=>b.classList.remove('active'));
+  const m={Positive:'pos',Neutral:'neu',Negative:'neg'};
+  document.querySelector('.sent-btn.'+m[s]).classList.add('active');
+}
+
+function updateTeamStyle(){
+  const s=document.getElementById('f-team');s.className='';
+  if(s.value==='Media Team') s.classList.add('team-media');
+  else if(s.value==='Technical Team') s.classList.add('team-tech');
+  else if(s.value==='Public Relations Team') s.classList.add('team-pr');
+}
+
+function submitFeedback(){
+  const rv=document.getElementById('f-reviewer').value.trim();
+  const tm=document.getElementById('f-team').value;
+  const tp=document.getElementById('f-topic').value.trim();
+  const wk=document.getElementById('f-week').value;
+  const tx=document.getElementById('f-feedback').value.trim();
+  if(!rv){toast('⚠ Please enter reviewer name.');return;}
+  if(!tm){toast('⚠ Please select a team.');return;}
+  if(!tp){toast('⚠ Please enter a topic.');return;}
+  if(!wk){toast('⚠ Please select a week.');return;}
+  if(!tx){toast('⚠ Please write feedback details.');return;}
+  if(!currentSentiment){toast('⚠ Please select a sentiment.');return;}
+  feedbacks.push({id:Date.now(),date:new Date().toLocaleDateString('en-GB'),week:wk,reviewer:rv,team:tm,topic:tp,sentiment:currentSentiment,text:tx});
+  save();resetForm();updateStats();
+  const f=document.getElementById('success-flash');f.style.display='block';
+  setTimeout(()=>f.style.display='none',4000);
+  toast('✔ Feedback submitted!');
+}
+
+function resetForm(){
+  ['f-reviewer','f-topic','f-feedback'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-team').value='';document.getElementById('f-week').value='';
+  document.getElementById('f-team').className='';currentSentiment='';
+  document.querySelectorAll('.sent-btn').forEach(b=>b.classList.remove('active'));
+}
+
+function save(){localStorage.setItem('dara_feedbacks',JSON.stringify(feedbacks));}
+
+function updateStats(){
+  const cnt=(fn)=>feedbacks.filter(fn).length;
+  document.getElementById('s-total').textContent=feedbacks.length;
+  document.getElementById('s-pos').textContent=cnt(f=>f.sentiment==='Positive');
+  document.getElementById('s-neg').textContent=cnt(f=>f.sentiment==='Negative');
+  document.getElementById('s-neu').textContent=cnt(f=>f.sentiment==='Neutral');
+  document.getElementById('s-media').textContent=cnt(f=>f.team==='Media Team');
+  document.getElementById('s-tech').textContent=cnt(f=>f.team==='Technical Team');
+  document.getElementById('s-pr').textContent=cnt(f=>f.team==='Public Relations Team');
+}
+
+function renderTable(){
+  const body=document.getElementById('fb-body');
+  const empty=document.getElementById('empty-state');
+  const filtered=activeFilter==='all'?feedbacks:feedbacks.filter(f=>f.team===activeFilter);
+  document.getElementById('entry-count').textContent=filtered.length+' entries';
+  if(!filtered.length){body.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const tc={'Media Team':'tb-media','Technical Team':'tb-tech','Public Relations Team':'tb-pr'};
+  const sc={Positive:'sb-pos',Neutral:'sb-neu',Negative:'sb-neg'};
+  const si={Positive:'✔',Neutral:'◉',Negative:'✘'};
+  body.innerHTML=[...filtered].reverse().map((f,i)=>`
+    <tr>
+      <td class="td-dim">${filtered.length-i}</td>
+      <td class="td-dim">${f.date}</td>
+      <td class="td-dim">${f.week||'—'}</td>
+      <td><strong>${esc(f.reviewer)}</strong></td>
+      <td><span class="team-badge ${tc[f.team]||''}">${esc(f.team)}</span></td>
+      <td>${esc(f.topic)}</td>
+      <td><span class="sent-badge ${sc[f.sentiment]||''}">${si[f.sentiment]||''} ${f.sentiment}</span></td>
+      <td style="max-width:280px;word-break:break-word;font-size:.87rem;">${esc(f.text)}</td>
+      <td><button class="del-btn" onclick="deleteFeedback(${f.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function filterTeam(team,el){
+  activeFilter=team;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');renderTable();
+}
+
+function deleteFeedback(id){
+  feedbacks=feedbacks.filter(f=>f.id!==id);save();updateStats();renderTable();
+  if(chartsInited) updateCharts();toast('Entry removed.');
+}
+
+/* ═══ AI ANALYSIS ═══ */
+async function runAiAnalysis(){
+  if(!feedbacks.length){toast('⚠ No feedback entries to analyze.');return;}
+
+  const btn = document.getElementById('ai-run-btn');
+  const btnIcon = document.getElementById('ai-btn-icon');
+  const btnText = document.getElementById('ai-btn-text');
+  const status = document.getElementById('ai-status');
+  const dlBtn = document.getElementById('ai-dl-btn');
+  const container = document.getElementById('ai-results-container');
+
+  btn.disabled = true;
+  btnIcon.innerHTML = '<span class="spinner"></span>';
+  btnText.textContent = 'ANALYZING…';
+  status.className = 'ai-status running';
+  status.textContent = '⟳ Sending ' + feedbacks.length + ' entries to AI for analysis…';
+  dlBtn.classList.remove('visible');
+  container.innerHTML = '';
+
+  const feedbackText = feedbacks.map((f,i) =>
+    `[${i+1}] Reviewer: ${f.reviewer} | Team: ${f.team} | Topic: ${f.topic} | Sentiment: ${f.sentiment} | Week: ${f.week||'N/A'} | Date: ${f.date}\nFeedback: ${f.text}`
+  ).join('\n\n---\n\n');
+
+  const prompt = `أنت محلل متخصص في تحليل آراء الفرق في المشاريع والفعاليات. 
+لديك الآراء التالية من فريق عمل M&P DARA - Code Red (فعالية تراث قبطي ومواجهة كوارث):
+
+${feedbackText}
+
+قم بتحليل هذه الآراء وأعطني الناتج بصيغة JSON فقط بدون أي نص إضافي قبله أو بعده، بالشكل التالي:
+
+{
+  "positives": [
+    {"point": "نقطة إيجابية", "details": "تفاصيل وتوضيح", "team": "اسم الفريق", "reviewer": "اسم المراجع"}
+  ],
+  "negatives": [
+    {"point": "نقطة سلبية أو مشكلة", "details": "تفاصيل وتوضيح", "team": "اسم الفريق", "reviewer": "اسم المراجع"}
+  ],
+  "notes": [
+    {"point": "ملاحظة أو اقتراح", "details": "تفاصيل وتوضيح", "team": "اسم الفريق", "reviewer": "اسم المراجع"}
+  ],
+  "summary": "ملخص شامل باللغة العربية في فقرة واحدة أو اثنتين يتضمن أبرز ما جاء في الآراء وتوصيات للتحسين"
+}
+
+مهم: استخرج نقاط محددة وواضحة من الآراء، ولا تكرر نفس النقطة. إذا كانت الآراء بالعربية فأجب بالعربية، وإذا كانت بالإنجليزية فأجب بالإنجليزية، وإذا كانت مختلطة فاستخدم العربية.`;
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({prompt: prompt})
+    });
+
+    const text = await response.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error('Server returned invalid response: ' + text.slice(0,200)); }
+
+    if (!response.ok || data.error) throw new Error(data.error || 'API error');
+    const rawText = data.result || '';
+
+    // Extract JSON
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if(!jsonMatch) throw new Error('No valid JSON in response');
+    const result = JSON.parse(jsonMatch[0]);
+
+    lastAiResult = result;
+    renderAiResults(result);
+
+    status.className = 'ai-status done';
+    status.textContent = '✔ Analysis complete — ' + (result.positives.length + result.negatives.length + result.notes.length) + ' points identified.';
+    dlBtn.classList.add('visible');
+    toast('✔ AI Analysis complete!');
+
+  } catch(err) {
+    status.className = 'ai-status error';
+    status.textContent = '✘ Error: ' + err.message;
+    toast('✘ Analysis failed. Check console.');
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  btnIcon.textContent = '🤖';
+  btnText.textContent = 'RUN AI ANALYSIS';
+}
+
+function renderAiResults(result){
+  const container = document.getElementById('ai-results-container');
+
+  const makeItems = (arr, cls) => arr.map(item => `
+    <div class="ai-item">
+      <strong>${esc(item.point)}</strong><br>
+      ${esc(item.details)}
+      <div class="ai-item-meta">▸ ${esc(item.team||'')} ${item.reviewer ? '· ' + esc(item.reviewer) : ''}</div>
+    </div>`).join('');
+
+  container.innerHTML = `
+    ${result.positives && result.positives.length ? `
+    <div class="ai-section ai-sec-pos">
+      <div class="ai-sec-header">
+        <div class="ai-sec-icon">✅</div>
+        <div class="ai-sec-title">الإيجابيات — Positives</div>
+        <div class="ai-sec-count">${result.positives.length} نقطة</div>
+      </div>
+      <div class="ai-items">${makeItems(result.positives)}</div>
+    </div>` : ''}
+
+    ${result.negatives && result.negatives.length ? `
+    <div class="ai-section ai-sec-neg">
+      <div class="ai-sec-header">
+        <div class="ai-sec-icon">⚠️</div>
+        <div class="ai-sec-title">السلبيات — Negatives</div>
+        <div class="ai-sec-count">${result.negatives.length} نقطة</div>
+      </div>
+      <div class="ai-items">${makeItems(result.negatives)}</div>
+    </div>` : ''}
+
+    ${result.notes && result.notes.length ? `
+    <div class="ai-section ai-sec-note">
+      <div class="ai-sec-header">
+        <div class="ai-sec-icon">📝</div>
+        <div class="ai-sec-title">الملاحظات — Notes</div>
+        <div class="ai-sec-count">${result.notes.length} نقطة</div>
+      </div>
+      <div class="ai-items">${makeItems(result.notes)}</div>
+    </div>` : ''}
+
+    ${result.summary ? `
+    <div class="ai-section ai-sec-sum">
+      <div class="ai-sec-header">
+        <div class="ai-sec-icon">🔮</div>
+        <div class="ai-sec-title">Executive Summary</div>
+      </div>
+      <div class="ai-summary-text">${esc(result.summary)}</div>
+    </div>` : ''}
+  `;
+}
+
+function downloadAiReport(){
+  if(!lastAiResult){toast('⚠ Run analysis first.');return;}
+  const now = new Date().toLocaleDateString('en-GB');
+  const r = lastAiResult;
+
+  const makeSection = (icon, title, color, borderColor, items) => {
+    if(!items || !items.length) return '';
+    return `
+    <div class="section" style="border-left:4px solid ${borderColor}">
+      <h2 style="color:${color}">${icon} ${title}</h2>
+      <div class="count">${items.length} نقاط</div>
+      ${items.map(item => `
+        <div class="item">
+          <strong>${item.point}</strong>
+          <p>${item.details}</p>
+          <span class="meta">▸ ${item.team||''} ${item.reviewer ? '· ' + item.reviewer : ''}</span>
+        </div>`).join('')}
+    </div>`;
+  };
+
+  const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARA Code Red — AI Analysis Report — ${now}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#0d0d0d;color:#e8ddd0;font-family:'Tajawal',sans-serif;padding:40px 24px;direction:rtl;}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(192,57,43,.15) 0%,transparent 70%);}
+  .header{text-align:center;padding:40px 20px;margin-bottom:40px;
+    border-bottom:1px solid rgba(192,57,43,.35);}
+  .header h1{font-family:'Cinzel',serif;font-size:2rem;font-weight:900;letter-spacing:.12em;
+    background:linear-gradient(135deg,#f0c96a,#d4a843,#e74c3c);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .header .sub{color:#c0392b;font-size:.85rem;letter-spacing:.2em;margin-top:8px;}
+  .header .meta{color:#9a8a7a;font-size:.8rem;margin-top:10px;}
+  .section{background:#1a1a1a;border-radius:6px;padding:28px;margin-bottom:24px;
+    border:1px solid rgba(192,57,43,.2);}
+  .section h2{font-family:'Cinzel',serif;font-size:1.2rem;margin-bottom:6px;}
+  .count{display:inline-block;padding:2px 12px;border-radius:12px;font-size:.75rem;
+    background:rgba(255,255,255,.07);color:#9a8a7a;margin-bottom:18px;}
+  .item{background:#111;border-radius:4px;padding:16px 18px;margin-bottom:12px;}
+  .item strong{font-size:1rem;line-height:1.5;display:block;margin-bottom:6px;}
+  .item p{color:#b0a090;font-size:.9rem;line-height:1.7;margin-bottom:8px;}
+  .meta{font-size:.75rem;color:#9a8a7a;letter-spacing:.06em;}
+  .summary-box{background:#1a1a1a;border-radius:6px;padding:28px;margin-bottom:24px;
+    border:1px solid rgba(142,68,173,.3);border-left:4px solid #8e44ad;}
+  .summary-box h2{font-family:'Cinzel',serif;font-size:1.2rem;
+    background:linear-gradient(135deg,#c39bd3,#7fb3d3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;}
+  .summary-text{font-size:.97rem;line-height:1.85;color:#c8b8a8;white-space:pre-wrap;}
+  .footer{text-align:center;color:#555;font-size:.75rem;padding:30px;letter-spacing:.12em;}
+  @media print{body{background:#fff;color:#111;}.section,.summary-box{border:1px solid #ccc;background:#f9f9f9;}.item{background:#fff;border:1px solid #eee;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>☩ M&amp;P DARA · Code Red</h1>
+  <div class="sub">⚠ AI Feedback Analysis Report ⚠</div>
+  <div class="meta">Generated: ${now} · Total Entries Analyzed: ${feedbacks.length}</div>
+</div>
+
+${makeSection('✅', 'الإيجابيات — Positives', '#27ae60', '#27ae60', r.positives)}
+${makeSection('⚠️', 'السلبيات — Negatives', '#e74c3c', '#e74c3c', r.negatives)}
+${makeSection('📝', 'الملاحظات — Notes', '#f39c12', '#f39c12', r.notes)}
+
+${r.summary ? `
+<div class="summary-box">
+  <h2>🔮 Executive Summary — الملخص التنفيذي</h2>
+  <div class="summary-text">${r.summary}</div>
+</div>` : ''}
+
+<div class="footer">DARA Code Red · Feedback Intelligence System · Coptic Heritage · Season 2026</div>
+</body>
+</html>`;
+
+  const a = document.createElement('a');
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  a.download = 'DARA_AI_Analysis_' + now.replace(/\//g,'_') + '.html';
+  a.click();
+  toast('✔ Report downloaded!');
+}
+
+/* ═══ CHARTS ═══ */
+function lds(label,color,data=[]){
+  const bg=color.replace('rgb(','rgba(').replace(')',',0.09)');
+  return{label,data,borderColor:color,backgroundColor:bg,tension:.4,pointRadius:4,pointBackgroundColor:color,fill:true};
+}
+
+function initCharts(){
+  Chart.defaults.color='#9a8a7a';
+  Chart.defaults.font.family="'Share Tech Mono',monospace";
+  const gc='rgba(255,255,255,0.05)';
+  const baseLineOpts=()=>({responsive:true,maintainAspectRatio:false,
+    scales:{x:{grid:{color:gc}},y:{grid:{color:gc},beginAtZero:true,ticks:{stepSize:1}}},
+    plugins:{legend:{position:'top',labels:{boxWidth:10,padding:10,font:{size:10}}},tooltip:{mode:'index',intersect:false}}});
+
+  donutC=new Chart(document.getElementById('c-donut'),{type:'doughnut',
+    data:{labels:['Positive','Neutral','Negative'],
+      datasets:[{data:[0,0,0],backgroundColor:['rgba(39,174,96,.8)','rgba(243,156,18,.8)','rgba(231,76,60,.8)'],
+        borderColor:['#1e8449','#d68910','#c0392b'],borderWidth:1,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:11,padding:14}},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}`}}},cutout:'62%'}});
+
+  teamsC=new Chart(document.getElementById('c-teams'),{type:'bar',
+    data:{labels:['Media','Technical','Public Rel.'],datasets:[
+      {label:'Positive',data:[0,0,0],backgroundColor:'rgba(39,174,96,.7)',borderRadius:3},
+      {label:'Neutral', data:[0,0,0],backgroundColor:'rgba(243,156,18,.7)',borderRadius:3},
+      {label:'Negative',data:[0,0,0],backgroundColor:'rgba(231,76,60,.7)', borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{x:{grid:{color:gc}},y:{grid:{color:gc},beginAtZero:true,ticks:{stepSize:1}}},
+      plugins:{legend:{position:'top',labels:{boxWidth:10,padding:10,font:{size:10}}}}}});
+
+  topicsC=new Chart(document.getElementById('c-topics'),{type:'bar',
+    data:{labels:[],datasets:[
+      {label:'Positive',data:[],backgroundColor:'rgba(39,174,96,.7)',borderRadius:3},
+      {label:'Neutral', data:[],backgroundColor:'rgba(243,156,18,.7)',borderRadius:3},
+      {label:'Negative',data:[],backgroundColor:'rgba(231,76,60,.7)', borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      scales:{x:{grid:{color:gc},beginAtZero:true},y:{grid:{color:gc}}},
+      plugins:{legend:{position:'top',labels:{boxWidth:10,padding:10,font:{size:10}}}}}});
+
+  wlineC=new Chart(document.getElementById('c-wline'),{type:'line',
+    data:{labels:[],datasets:[lds('Positive','rgb(39,174,96)'),lds('Neutral','rgb(243,156,18)'),lds('Negative','rgb(231,76,60)')]},
+    options:baseLineOpts()});
+  wmediaC=new Chart(document.getElementById('c-wmedia'),{type:'line',
+    data:{labels:[],datasets:[lds('Positive','rgb(39,174,96)'),lds('Neutral','rgb(243,156,18)'),lds('Negative','rgb(231,76,60)')]},
+    options:baseLineOpts()});
+  wtechC=new Chart(document.getElementById('c-wtech'),{type:'line',
+    data:{labels:[],datasets:[lds('Positive','rgb(39,174,96)'),lds('Neutral','rgb(243,156,18)'),lds('Negative','rgb(231,76,60)')]},
+    options:baseLineOpts()});
+  wprC=new Chart(document.getElementById('c-wpr'),{type:'line',
+    data:{labels:[],datasets:[lds('Positive','rgb(39,174,96)'),lds('Neutral','rgb(243,156,18)'),lds('Negative','rgb(231,76,60)')]},
+    options:baseLineOpts()});
+}
+
+function updateCharts(){
+  const s=feedbacks;
+  donutC.data.datasets[0].data=[s.filter(f=>f.sentiment==='Positive').length,s.filter(f=>f.sentiment==='Neutral').length,s.filter(f=>f.sentiment==='Negative').length];
+  donutC.update();
+  const teams=['Media Team','Technical Team','Public Relations Team'];
+  ['Positive','Neutral','Negative'].forEach((snt,i)=>{
+    teamsC.data.datasets[i].data=teams.map(t=>s.filter(f=>f.team===t&&f.sentiment===snt).length);
+  });
+  teamsC.update();
+  const tm={};s.forEach(f=>{if(!tm[f.topic])tm[f.topic]={Positive:0,Neutral:0,Negative:0};tm[f.topic][f.sentiment]++;});
+  const tl=Object.keys(tm).slice(0,10);
+  topicsC.data.labels=tl;
+  ['Positive','Neutral','Negative'].forEach((snt,i)=>{topicsC.data.datasets[i].data=tl.map(t=>tm[t][snt]||0);});
+  topicsC.update();
+  function applyWeekly(subset,chart){
+    const wm={};subset.forEach(f=>{if(!f.week)return;if(!wm[f.week])wm[f.week]={Positive:0,Neutral:0,Negative:0};wm[f.week][f.sentiment]++;});
+    const wks=Object.keys(wm).sort();
+    chart.data.labels=wks;
+    chart.data.datasets[0].data=wks.map(w=>wm[w].Positive||0);
+    chart.data.datasets[1].data=wks.map(w=>wm[w].Neutral||0);
+    chart.data.datasets[2].data=wks.map(w=>wm[w].Negative||0);
+    chart.update();
+  }
+  applyWeekly(s,wlineC);
+  applyWeekly(s.filter(f=>f.team==='Media Team'),wmediaC);
+  applyWeekly(s.filter(f=>f.team==='Technical Team'),wtechC);
+  applyWeekly(s.filter(f=>f.team==='Public Relations Team'),wprC);
+}
+
+function updateExportSummary(){
+  document.getElementById('ex-total').textContent=feedbacks.length;
+  document.getElementById('ex-pos').textContent=feedbacks.filter(f=>f.sentiment==='Positive').length;
+  document.getElementById('ex-neu').textContent=feedbacks.filter(f=>f.sentiment==='Neutral').length;
+  document.getElementById('ex-neg').textContent=feedbacks.filter(f=>f.sentiment==='Negative').length;
+  document.getElementById('ex-media').textContent=feedbacks.filter(f=>f.team==='Media Team').length;
+  document.getElementById('ex-tech').textContent=feedbacks.filter(f=>f.team==='Technical Team').length;
+  document.getElementById('ex-pr').textContent=feedbacks.filter(f=>f.team==='Public Relations Team').length;
+  document.getElementById('ex-weeks').textContent=new Set(feedbacks.map(f=>f.week).filter(Boolean)).size;
+}
+
+function exportCSV(){
+  if(!feedbacks.length){toast('⚠ No data to export.');return;}
+  const rows=feedbacks.map((f,i)=>[i+1,f.date,f.week||'',f.reviewer,f.team,f.topic,f.sentiment,`"${f.text.replace(/"/g,'""')}"`].join(','));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['#,Date,Week,Reviewer,Team,Topic,Sentiment,Feedback',...rows].join('\n'));
+  a.download='DARA_CodeRed_Feedback.csv';a.click();toast('✔ CSV exported!');
+}
+
+function exportJSON(){
+  if(!feedbacks.length){toast('⚠ No data to export.');return;}
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(feedbacks,null,2));
+  a.download='DARA_CodeRed_Feedback.json';a.click();toast('✔ JSON exported!');
+}
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+window.addEventListener('load',()=>updateStats());
+</script>
+</body>
+</html>
